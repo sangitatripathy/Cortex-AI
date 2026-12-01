@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useSelector } from "react-redux";
 import { Check, Code2, Copy, Eye, X } from "lucide-react";
-import { motion, easeInOut } from "motion/react";
+import { motion, easeInOut, AnimatePresence } from "motion/react";
 import Editor from "@monaco-editor/react";
 
 const Artifact = () => {

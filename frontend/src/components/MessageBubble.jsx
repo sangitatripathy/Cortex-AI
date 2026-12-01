@@ -76,7 +76,7 @@ const MessageBubble = ({ role, content, images = [] }) => {
             ),
 
             p: ({ children }) => (
-              <p className="text-sm text-slate-400 leading-6 mb-3">
+              <p className="text-sm text-slate-100 leading-6 mb-3">
                 {children}
               </p>
             ),

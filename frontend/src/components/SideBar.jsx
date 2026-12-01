@@ -63,7 +63,7 @@ const SideBar = () => {
         </button>
 
         <div className="flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-5">
-          {conversations.map((conversation) => {
+          {conversations?.map((conversation) => {
             const isActive = selectedConversation?._id == conversation._id;
             return (
               <div
@@ -151,7 +151,7 @@ const SideBar = () => {
             </button>
           </div>
 
-          {conversations.length == 0 ?
+          {conversations?.length == 0 ?
             <div className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
               No recent conversations.
             </div>
@@ -160,7 +160,7 @@ const SideBar = () => {
             </div>
           }
           <div className="flex-1 overflow-y-auto px-2.5 pb-2 scrollbar-none [&::-webkit-scrollbar]:hidden">
-            {conversations.map((conversation) => {
+            {conversations?.map((conversation) => {
               const isActive = selectedConversation?._id == conversation._id;
               return (
                 <div

@@ -1,7 +1,8 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Paperclip,
   Mic,
+  MicOff,
   Send,
   MessageSquare,
   Zap,
@@ -18,7 +19,7 @@ import {
   setMessages,
   addMessage,
   setArtifacts,
-  setIsLoading
+  setIsLoading,
 } from "../redux/messageslice.js";
 import { createConversation } from "../api/createConversation.js";
 import {
@@ -34,8 +35,48 @@ const ChatInput = () => {
   const { selectedConversation } = useSelector((state) => state.conversation);
   const { messages } = useSelector((state) => state.message);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef(null);
   const dispatch = useDispatch();
   const fileRef = useRef(null);
+
+  useEffect(() => {
+    const speechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!speechRecognition) return;
+
+    const recognition = new speechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    recognition.onresult = (event) => {
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setValue(transcript);
+    };
+
+    recognition.onend = () => {
+      setListening(false);
+    };
+
+    recognitionRef.current = recognition;
+  }, []);
+
+  const toggleMic = () => {
+    if (!recognitionRef.current) {
+      alert("Speech recognition is not supported in this browser.");
+    }
+    if (listening) {
+      recognitionRef.current.stop();
+      setListening(false);
+    } else {
+      recognitionRef.current.start();
+      setListening(true);
+    }
+  };
 
   const handleSendMessage = async () => {
     dispatch(setIsLoading(true));
@@ -73,10 +114,9 @@ const ChatInput = () => {
     formData.append("prompt", value.trim());
     formData.append("conversationId", conversation?._id);
     formData.append("agent", selectedAgent.toLowerCase());
-    if(selectedFile){
+    if (selectedFile) {
       formData.append("file", selectedFile);
     }
-    
 
     setValue("");
 
@@ -218,8 +258,13 @@ const ChatInput = () => {
             >
               <Paperclip size={16} />
             </button>
-            <button className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-400 hover:bg-white/5 border border-transparent hover:border-white/6 transition-all duration-150 bg-transparent cursor-pointer">
-              <Mic size={16} />
+            <button
+              onClick={toggleMic}
+              className={`flex items-center justify-center w-8 h-8 rounded-lg  transition-all duration-150 cursor-pointer ${listening ? "bg-red-500 text-white" : "text-slate-600 hover:bg-white/[0.05]"}`}
+            >
+              {listening ?
+                <Mic size={16} />
+              : <MicOff size={16} />}
             </button>
           </div>
           <button
