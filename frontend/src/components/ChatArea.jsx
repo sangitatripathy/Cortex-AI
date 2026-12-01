@@ -11,20 +11,34 @@ const ChatArea = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    const getMsg = async () => {
-      if (selectedConversation) {
-        if (selectedConversation.title == "New Chat") return;
-        const data = await getMessages(selectedConversation?._id);
-        console.log(data);
-        dispatch(setMessages(data));
-        const latestArtifactMessage = [...data]
-          .reverse()
-          .find((msg) => msg.artifacts && msg.artifacts.length > 0);
+    // Ignore responses from a previously selected conversation (stale fetch).
+    let cancelled = false;
 
-        dispatch(setArtifacts(latestArtifactMessage?.artifacts || []));
+    const getMsg = async () => {
+      // New chat (nothing selected) or a brand-new empty conversation:
+      // wipe whatever the previously opened chat left in the store.
+      if (!selectedConversation || selectedConversation.title == "New Chat") {
+        dispatch(setMessages([]));
+        dispatch(setArtifacts([]));
+        return;
       }
+
+      const data = await getMessages(selectedConversation._id);
+      if (cancelled) return;
+
+      const messages = data || [];
+      dispatch(setMessages(messages));
+      const latestArtifactMessage = [...messages]
+        .reverse()
+        .find((msg) => msg.artifacts && msg.artifacts.length > 0);
+
+      dispatch(setArtifacts(latestArtifactMessage?.artifacts || []));
     };
     getMsg();
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedConversation?._id]);
 
   return (

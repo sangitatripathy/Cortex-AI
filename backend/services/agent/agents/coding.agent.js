@@ -11,9 +11,20 @@ export const codingAgent = async (state) => {
   const intentRes = await intentLlm.invoke(`
     You are an intent classifier.
 
-    Return ONLY one of these values:
+    Return ONLY one of these values.
 
-    CODE_GENERATION
+    Definitions:
+    - WEB_PROJECT: the user explicitly wants a website, web page, landing page,
+      web app, UI, dashboard, or something that needs HTML/CSS/JS to be built
+      and viewed in a browser.
+    - CODE_SNIPPET: the user wants code for an algorithm, function, program,
+      data structure, script, or any programming logic (e.g. binary search,
+      selection sort, linked list, API call) in any language, WITHOUT asking
+      for a website/UI. Asking for "just code" is CODE_SNIPPET.
+      When in doubt between WEB_PROJECT and CODE_SNIPPET, choose CODE_SNIPPET.
+
+    WEB_PROJECT
+    CODE_SNIPPET
     CODE_REVIEW
     CODE_EXPLANATION
     DEBUGGING
@@ -30,7 +41,33 @@ export const codingAgent = async (state) => {
   console.log("Intent:", intent);
 
 
-  if (intent === "CODE_GENERATION") {
+  if (intent === "CODE_SNIPPET") {
+    const res = await llm.invoke(`
+      You are CortexAI Coding Agent.
+
+      Answer the request with clean, working code in the language the user
+      asked for (if none is specified, use JavaScript or Python as appropriate).
+
+      Rules:
+      - Return Markdown with the code in fenced code blocks.
+      - Do NOT create HTML, CSS or a website unless explicitly requested.
+      - Add a short explanation and time/space complexity when relevant.
+      - Keep it concise.
+
+      User Request:
+      ${state.prompt}
+    `);
+
+    await deductCredits(state.userId, "coding", state.sessionId);
+
+    return {
+      ...state,
+      aiResponse: res.content,
+      artifacts: [],
+    };
+  }
+
+  if (intent === "WEB_PROJECT") {
     const prompt = `
       You are CortexAI Coding Agent.
 

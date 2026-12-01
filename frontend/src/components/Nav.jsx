@@ -8,7 +8,7 @@ const Nav = () => {
   return (
     <>
       {selectedConversation && (
-        <div className="h-[52.8px] flex items-center px-5 justify-between border-b border-white/60 bg-[#0d0f14] gap-2.5">
+        <div className="h-[52.8px] flex items-center px-5 justify-between border-b border-white/20 bg-[#0d0f14] gap-2.5">
           <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
             <MessageSquare size={13} className="text-indigo-400" />
           </div>
