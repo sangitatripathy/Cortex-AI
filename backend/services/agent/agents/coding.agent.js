@@ -91,6 +91,7 @@ export const codingAgent = async (state) => {
       - Escape newlines inside strings as \\n
       - Escape backslashes when necessary
       - Return valid JSON that can be parsed using JSON.parse()
+      - Keep the total output compact (under ~5000 tokens): concise CSS/JS, no long comments, so the JSON is never cut off
 
       User Request:
       ${state.prompt}
@@ -168,7 +169,7 @@ export const codingAgent = async (state) => {
 
   return {
     ...state,
-    aiResponse: data,
+    aiResponse: res.content,
     artifacts: [],
   };
   } catch (error) {
